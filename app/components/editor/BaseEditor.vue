@@ -79,6 +79,12 @@ function onPhotoCaptured(file: File): void {
     processFile(file);
 }
 
+// Dictated (speech-to-text) text is inserted at the cursor position; the
+// editor's character-count extension rejects insertions past its limit.
+function onTranscribed(text: string): void {
+    props.editor?.chain().focus().insertContent(text).run();
+}
+
 // Pasting an image file (e.g. a screenshot) must not insert it as media but
 // convert it to text like any other upload.
 function registerImagePasteHandler(editor: Editor | undefined): void {
@@ -244,6 +250,7 @@ const words = computed(() => {
                         :readonly="readonly"
                         @upload-file="triggerFileUpload"
                         @capture-photo="isCameraOpen = true"
+                        @transcribed="onTranscribed"
                     />
                 </div>
 

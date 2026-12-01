@@ -10,6 +10,7 @@ import {
 } from "~/assets/models/commands";
 import { formatNumber } from "~/utils/formatNumber";
 import TextStatsView from "../tool-panel/TextStatsView.vue";
+import EditorMicButton from "./MicButton.client.vue";
 
 const props = defineProps<{
     text: string;
@@ -20,7 +21,10 @@ const props = defineProps<{
     readonly?: boolean;
 }>();
 
-const emit = defineEmits<(e: "upload-file" | "capture-photo") => void>();
+const emit = defineEmits<{
+    (e: "upload-file" | "capture-photo"): void;
+    (e: "transcribed", text: string): void;
+}>();
 
 const { executeCommand, onCommand } = useCommandBus();
 const { t } = useI18n();
@@ -214,6 +218,10 @@ async function downloadWord(): Promise<void> {
                     @click="downloadWord"
                 />
             </UTooltip>
+            <EditorMicButton
+                :disabled="readonly"
+                @transcribed="emit('transcribed', $event)"
+            />
         </div>
 
         <UPopover
