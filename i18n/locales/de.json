@@ -10,7 +10,8 @@
         "invalid_mime_type": "Ungültiges oder nicht unterstütztes Dateiformat.",
         "document_conversion_error": "Fehler bei der Dokumentenkonvertierung. Bitte überprüfen Sie die Datei und versuchen Sie es erneut.",
         "document_conversion_timeout": "Die Dokumentenkonvertierung hat das Zeitlimit überschritten. Bitte versuchen Sie es mit einer kleineren Datei erneut.",
-        "document_too_long": "Das Dokument ist zu lang ({length} Zeichen). TextMate unterstützt maximal {limit} Zeichen."
+        "document_too_long": "Das Dokument ist zu lang ({length} Zeichen). TextMate unterstützt maximal {limit} Zeichen.",
+        "transcribe_error": "Fehler bei der Audio-Transkription. Bitte versuche es erneut."
     },
     "loading": "Wird geladen...",
     "auth": {
@@ -44,6 +45,13 @@
         "downloadWord": "Als Word herunterladen",
         "downloadSuccess": "Word-Dokument heruntergeladen",
         "downloadFailed": "Download fehlgeschlagen",
+        "speechToText": "Sprache zu Text",
+        "micErrors": {
+            "permissionDenied": "Kein Zugriff auf das Mikrofon. Bitte erlaube den Mikrofonzugriff in den Browser-Einstellungen.",
+            "noMicrophone": "Kein Mikrofon gefunden. Bitte schliesse ein Mikrofon an und versuche es erneut.",
+            "generic": "Das Mikrofon konnte nicht gestartet werden. Bitte versuche es erneut.",
+            "stopFailed": "Die Aufnahme konnte nicht verarbeitet werden. Bitte versuche es erneut."
+        },
         "characters": "Zeichen"
     },
     "tools": {

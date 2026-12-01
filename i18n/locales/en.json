@@ -10,7 +10,8 @@
         "invalid_mime_type": "Invalid or unsupported file format.",
         "document_conversion_error": "Error converting document. Please check the file and try again.",
         "document_conversion_timeout": "Document conversion timed out. Please try again with a smaller file.",
-        "document_too_long": "The document is too long ({length} characters). TextMate supports at most {limit} characters."
+        "document_too_long": "The document is too long ({length} characters). TextMate supports at most {limit} characters.",
+        "transcribe_error": "Error transcribing audio. Please try again."
     },
     "loading": "Loading...",
     "auth": {
@@ -44,6 +45,13 @@
         "downloadWord": "Download as Word",
         "downloadSuccess": "Word document downloaded",
         "downloadFailed": "Download failed",
+        "speechToText": "Speech to text",
+        "micErrors": {
+            "permissionDenied": "Microphone access denied. Please allow microphone access in your browser settings.",
+            "noMicrophone": "No microphone found. Please connect a microphone and try again.",
+            "generic": "The microphone could not be started. Please try again.",
+            "stopFailed": "The recording could not be processed. Please try again."
+        },
         "characters": "Characters"
     },
     "tools": {
