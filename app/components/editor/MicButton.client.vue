@@ -4,8 +4,10 @@
  * Records with @dcc-bs/audio-recorder.bs.js and streams the transcription.
  */
 const props = defineProps<{
-    /** Disables the button, e.g. while the editor is locked. */
+    /** Disables the button, e.g. while the editor is locked by a workspace action. */
     disabled?: boolean;
+    /** True while a lock overlay covers the editor (file conversion, streaming). */
+    locked?: boolean;
 }>();
 
 const emit = defineEmits<(e: "transcribed", text: string) => void>();
@@ -20,7 +22,7 @@ const { audioVisualization, initializeVisualization, cleanupVisualization } =
     useAudioVisualization();
 const transcribeAbortController = ref<AbortController>();
 
-const { transcribe } = useTranscribe();
+const { transcribe, error: transcribeError } = useTranscribe();
 
 const {
     startRecording: startAudioRecording,
@@ -86,6 +88,7 @@ const touchButtonClass = "size-11 justify-center md:size-8";
 async function handleTranscription(blob: Blob): Promise<void> {
     transcribeAbortController.value?.abort();
     transcribeAbortController.value = new AbortController();
+    transcribeError.value = undefined;
 
     let transcribedText = "";
 
@@ -115,7 +118,9 @@ async function handleTranscription(blob: Blob): Promise<void> {
         isProcessing.value = false;
     }
 
-    if (transcribedText.trim()) {
+    // The stream failed (the composable already showed an error toast): do not
+    // insert a partial transcript that looks complete.
+    if (!transcribeError.value && transcribedText.trim()) {
         emit("transcribed", transcribedText);
     }
 }
@@ -165,6 +170,19 @@ onUnmounted(() => {
     cleanupVisualization();
     transcribeAbortController.value?.abort();
 });
+
+// A lock overlay (file conversion, quick-action streaming) covers the whole
+// editor including the toolbar, so the stop button becomes unreachable while
+// the microphone keeps running. End the recording automatically: it releases
+// the microphone and the transcription still completes.
+watch(
+    () => props.locked,
+    (locked) => {
+        if (locked && isAudioRecording.value) {
+            void stopRecording();
+        }
+    },
+);
 </script>
 
 <template>
@@ -206,7 +224,11 @@ onUnmounted(() => {
                 :color="isAudioRecording ? 'error' : 'neutral'"
                 :ui="touchButtonUi"
                 :class="touchButtonClass"
-                :disabled="props.disabled || isPending"
+                :disabled="
+                    isPending ||
+                    (props.disabled && !isAudioRecording) ||
+                    props.locked
+                "
                 data-testid="speechToTextButton"
                 @click="toggleRecording"
             />

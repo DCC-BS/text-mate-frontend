@@ -19,6 +19,8 @@ const props = defineProps<{
     limit: number;
     /** When true, mutating actions (undo/redo/upload) are disabled. */
     readonly?: boolean;
+    /** True while a lock overlay covers the editor (file conversion, streaming). */
+    locked?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -220,6 +222,7 @@ async function downloadWord(): Promise<void> {
             </UTooltip>
             <EditorMicButton
                 :disabled="readonly"
+                :locked="locked"
                 @transcribed="emit('transcribed', $event)"
             />
         </div>
