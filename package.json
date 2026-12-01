@@ -1,7 +1,7 @@
 {
     "name": "nuxt-app",
     "private": true,
-    "version": "1.8.7",
+    "version": "1.9.0",
     "scripts": {
         "build": "nuxt build",
         "dev": "nuxt dev",
