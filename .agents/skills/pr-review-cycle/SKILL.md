@@ -63,7 +63,7 @@ gh api repos/<owner>/<repo>/pulls/<n>/reviews --jq '.[] | .body'    # summary re
 ## 5. Fix and push
 
 - Apply the minimal fix for each valid finding; prefer the reviewer's suggested diff only after checking it compiles/matches the code.
-- Usual verification per fix: lint (`biome check` on touched files) + the project's type check (`bun run tsc`). Never push unverified fixes.
+- Verify the way CI does, not less: CI lint runs repo-wide (`bunx biome ci .` — also formats Markdown), not per touched file. Run the project's CI check task (`mise run ci-check`) plus the type check (`bun run tsc`) on the WHOLE repo before pushing; per-file checks miss format diffs in files you did not touch this session. Never push unverified fixes.
 - One commit for the review fixes, conventional subject (`fix(scope): address <reviewer> findings on <topic>`), push with `git push`.
 
 ## 6. Reply to every fixed comment, then resolve
