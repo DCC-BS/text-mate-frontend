@@ -173,12 +173,15 @@ onUnmounted(() => {
 
 // A lock overlay (file conversion, quick-action streaming) covers the whole
 // editor including the toolbar, so the stop button becomes unreachable while
-// the microphone keeps running. End the recording automatically: it releases
-// the microphone and the transcription still completes.
+// the microphone keeps running. Stop for every state in which the recorder is
+// engaged with the lock held: active recording, and a still-pending start
+// (stopRecording cancels it via the recorder's startCancelled flag). Watching
+// the recorder state as well as the lock closes the race where the lock flips
+// first and recording engages afterwards.
 watch(
-    () => props.locked,
-    (locked) => {
-        if (locked && isAudioRecording.value) {
+    [() => props.locked, isAudioRecording, isStarting],
+    ([locked, recording, starting]) => {
+        if (locked && (recording || starting)) {
             void stopRecording();
         }
     },
