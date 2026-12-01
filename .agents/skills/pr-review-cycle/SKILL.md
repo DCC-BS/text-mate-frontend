@@ -1,4 +1,5 @@
 ---
+
 name: pr-review-cycle
 description: Ship a branch as a pull request and drive it to green — commit via the eval commit namespace, create the PR with gh, wait for all CI checks, fix failed checks and reviewer/bot findings, reply to every addressed review comment and resolve its thread. Use when the user asks to commit + create a PR, to fix PR check failures, or to address/respond to PR review comments (e.g. CodeRabbit).
 ---
