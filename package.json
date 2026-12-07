@@ -1,7 +1,7 @@
 {
     "name": "nuxt-app",
     "private": true,
-    "version": "1.9.0",
+    "version": "1.9.1",
     "scripts": {
         "build": "nuxt build",
         "dev": "nuxt dev",
@@ -21,7 +21,7 @@
         "e2e:codegen": "mise run e2e:codegen"
     },
     "dependencies": {
-        "@dcc-bs/audio-recorder.bs.js": "^2.3.1",
+        "@dcc-bs/audio-recorder.bs.js": "^2.3.3",
         "@dcc-bs/common-ui.bs.js": "2.2.5",
         "@dcc-bs/communication.bs.js": "^0.1.5",
         "@dcc-bs/dependency-injection.bs.js": "^0.0.20",
@@ -56,7 +56,7 @@
         "driver.js": "^1.8.0",
         "giget": "^3.3.1",
         "jsdiff": "^1.1.1",
-        "motion-v": "^2.3.0",
+        "motion-v": "^2.13.0",
         "nuxt": "4.7.0",
         "nuxt-viewport": "2.6.1",
         "openid-client": "^6.8.4",
