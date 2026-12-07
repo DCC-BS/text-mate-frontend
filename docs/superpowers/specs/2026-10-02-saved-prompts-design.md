@@ -120,10 +120,10 @@ export function useSavedPrompts() {
 - Every operation shows a toast on success and on failure (`useToast`, same style as `TextToolbar.vue`). Errors are logged with `useLogger`.
 - `exportToJson` builds the export object, makes a `Blob`, and downloads it as `textmate-prompts.json` with `URL.createObjectURL`, as `TextToolbar.vue` does for Word files. With no prompts it shows an info toast and downloads nothing.
 - `importFromFile` reads the file, parses the JSON, and validates it with `SavedPromptExportSchema`.
-  - Files over 1 MB are rejected before parsing.
-  - Invalid JSON or a wrong shape shows an error toast and changes nothing.
-  - An entry that matches an existing prompt exactly (same trimmed name and prompt) is skipped.
-  - The rest are added with new ids. The toast reports added and skipped counts.
+    - Files over 1 MB are rejected before parsing.
+    - Invalid JSON or a wrong shape shows an error toast and changes nothing.
+    - An entry that matches an existing prompt exactly (same trimmed name and prompt) is skipped.
+    - The rest are added with new ids. The toast reports added and skipped counts.
 
 The pure parts (build the export object, parse and validate import text, find duplicates) live in `app/utils/savedPromptTransfer.ts`, so they can be unit tested without Vue or IndexedDB.
 
@@ -158,9 +158,9 @@ Components live in `app/components/saved-prompt/`. With that folder name Nuxt's 
 
 - Always visible. It used to hide when the backend returned no actions, but "Prompts verwalten" must stay reachable.
 - `UDropdownMenu` items in three groups:
-  1. Backend actions, unchanged.
-  2. Local prompts. Each has the icon `i-lucide-hard-drive`, a `UBadge` "Lokal" (`variant="subtle"`, `color="neutral"`, `size="sm"`), and the tooltip "Nur in diesem Browser gespeichert". Selecting one emits `apply-action` with `"custom"` and the prompt text.
-  3. "Prompts verwalten…" (`i-lucide-settings-2`). Opens `SavedPromptManager` in a `UModal`.
+    1. Backend actions, unchanged.
+    2. Local prompts. Each has the icon `i-lucide-hard-drive`, a `UBadge` "Lokal" (`variant="subtle"`, `color="neutral"`, `size="sm"`), and the tooltip "Nur in diesem Browser gespeichert". Selecting one emits `apply-action` with `"custom"` and the prompt text.
+    3. "Prompts verwalten…" (`i-lucide-settings-2`). Opens `SavedPromptManager` in a `UModal`.
 - The trigger button is always enabled, so "Prompts verwalten" works on an empty editor. Backend actions and local prompts are disabled as menu items while no text is available.
 
 `CustomAction.vue` (custom instructions drawer): `SavedPromptSaveInline` sits under the textarea, next to "Anwenden". Apply behaviour does not change.
@@ -189,8 +189,8 @@ The tour lives in `app/composables/useOnboarding.ts` (used by `layouts/default.v
 - Target: `resolveTourTarget('[data-tour="user-actions"]', '[data-tour="custom-quick-action-mobile"]')`. The desktop "Meine Aktionen" button gets the new `data-tour="user-actions"` attribute. On mobile the saved prompts sit in the "Weitere Aktionen" drawer, so the step points at its trigger, the same element as the step before.
 - `onHighlightStarted` calls `setRibbonTab("transform")`, like its neighbours.
 - New i18n keys `tour.savedPrompts.title` and `tour.savedPrompts.content` in both locales. German draft:
-  - Title: "Eigene Prompts speichern"
-  - Content: "Speichere Deine benutzerdefinierten Anweisungen unter einem Namen und wende sie später mit einem Klick an. Gespeicherte Prompts findest Du unter «Meine Aktionen» mit dem Vermerk «Lokal». Sie liegen nur in diesem Browser. Über «Prompts verwalten» kannst Du sie bearbeiten, löschen sowie als Datei exportieren und importieren, um sie mit anderen zu teilen."
+    - Title: "Eigene Prompts speichern"
+    - Content: "Speichere Deine benutzerdefinierten Anweisungen unter einem Namen und wende sie später mit einem Klick an. Gespeicherte Prompts findest Du unter «Meine Aktionen» mit dem Vermerk «Lokal». Sie liegen nur in diesem Browser. Über «Prompts verwalten» kannst Du sie bearbeiten, löschen sowie als Datei exportieren und importieren, um sie mit anderen zu teilen."
 
 The tour seeds example text before this phase, so the "Meine Aktionen" button is enabled when the step shows.
 

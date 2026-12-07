@@ -15,14 +15,14 @@ same workspace over DevPod's SSH access.
 - **SSH agent**, so private-repo clones inside the container authenticate
   (dotfiles, `git push`/`pull`). Fedora ships a socket-activated user agent:
 
-  ```sh
-  systemctl --user enable --now ssh-agent.socket
-  printf 'SSH_AUTH_SOCK=${XDG_RUNTIME_DIR}/ssh-agent.socket\n' > ~/.config/environment.d/ssh-agent.conf
-  sed -i '1i AddKeysToAgent yes' ~/.ssh/config   # above the first Host block
-  ```
+    ```sh
+    systemctl --user enable --now ssh-agent.socket
+    printf 'SSH_AUTH_SOCK=${XDG_RUNTIME_DIR}/ssh-agent.socket\n' > ~/.config/environment.d/ssh-agent.conf
+    sed -i '1i AddKeysToAgent yes' ~/.ssh/config   # above the first Host block
+    ```
 
-  Open a **new terminal** afterwards so `SSH_AUTH_SOCK` is set; the key loads on
-  first use.
+    Open a **new terminal** afterwards so `SSH_AUTH_SOCK` is set; the key loads on
+    first use.
 
 - VS Code and/or Zed installed locally
 

@@ -54,15 +54,15 @@ Available color palettes:
 
 - **Standard Tailwind**: red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo, violet, purple, fuchsia, pink, rose
 - **Neutral palettes** (for `neutral` key — pick one that matches the aesthetic):
-  - `slate` — cool blue-gray, professional (default)
-  - `gray` — true neutral, clean
-  - `zinc` — slightly cool, modern, techy
-  - `neutral` — perfectly balanced
-  - `stone` — warm gray, earthy
-  - `taupe` — warm brown-gray, sophisticated
-  - `mauve` — purple-tinted gray, elegant
-  - `mist` — soft blue-gray, airy
-  - `olive` — green-tinted gray, natural
+    - `slate` — cool blue-gray, professional (default)
+    - `gray` — true neutral, clean
+    - `zinc` — slightly cool, modern, techy
+    - `neutral` — perfectly balanced
+    - `stone` — warm gray, earthy
+    - `taupe` — warm brown-gray, sophisticated
+    - `mauve` — purple-tinted gray, elegant
+    - `mist` — soft blue-gray, airy
+    - `olive` — green-tinted gray, natural
 
 ### Adding custom brand colors
 
