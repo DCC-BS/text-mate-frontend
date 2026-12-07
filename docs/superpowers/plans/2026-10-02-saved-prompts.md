@@ -131,17 +131,17 @@ git commit -m "chore: remove dead user dictionary and duplicate onboarding tour"
 
 - Consumes: nothing.
 - Produces:
-  - `SAVED_PROMPT_NAME_MAX_LENGTH: 80`
-  - `SavedPromptInputSchema` (Zod), `type SavedPromptInput = { name: string; prompt: string }` (trimmed output)
-  - `SavedPromptExportSchema` (Zod), `type SavedPromptExport = { version: 1; prompts: SavedPromptInput[] }`
-  - `interface SavedPrompt extends SavedPromptInput { id: string; createdAt: number; updatedAt: number }`
-  - `isValidSavedPromptInput(name: string, prompt: string): boolean`
-  - `MAX_IMPORT_BYTES: 1048576`, `EXPORT_FILE_NAME: "textmate-prompts.json"`
-  - `type ImportError = "invalidJson" | "invalidFormat"`
-  - `type ImportResult = { ok: true; prompts: SavedPromptInput[] } | { ok: false; error: ImportError }`
-  - `buildExport(prompts: readonly SavedPrompt[]): SavedPromptExport`
-  - `parseImport(text: string): ImportResult`
-  - `findNewPrompts(incoming: readonly SavedPromptInput[], existing: readonly SavedPromptInput[]): SavedPromptInput[]`
+    - `SAVED_PROMPT_NAME_MAX_LENGTH: 80`
+    - `SavedPromptInputSchema` (Zod), `type SavedPromptInput = { name: string; prompt: string }` (trimmed output)
+    - `SavedPromptExportSchema` (Zod), `type SavedPromptExport = { version: 1; prompts: SavedPromptInput[] }`
+    - `interface SavedPrompt extends SavedPromptInput { id: string; createdAt: number; updatedAt: number }`
+    - `isValidSavedPromptInput(name: string, prompt: string): boolean`
+    - `MAX_IMPORT_BYTES: 1048576`, `EXPORT_FILE_NAME: "textmate-prompts.json"`
+    - `type ImportError = "invalidJson" | "invalidFormat"`
+    - `type ImportResult = { ok: true; prompts: SavedPromptInput[] } | { ok: false; error: ImportError }`
+    - `buildExport(prompts: readonly SavedPrompt[]): SavedPromptExport`
+    - `parseImport(text: string): ImportResult`
+    - `findNewPrompts(incoming: readonly SavedPromptInput[], existing: readonly SavedPromptInput[]): SavedPromptInput[]`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -458,14 +458,14 @@ git commit -m "feat(saved-prompts): add types and export/import helpers"
 
 - Consumes: `SavedPrompt`, `SavedPromptInput`, `SavedPromptInputSchema` from Task 2.
 - Produces:
-  - `db: Dexie & { savedPrompts: EntityTable<SavedPrompt, "id"> }` from `~/assets/services/db`
-  - `class SavedPromptQuery implements ISavedPromptQuery` with `static $injectKey = "savedPromptQuery"`, `static $inject = []` and:
-    - `getAll(): Promise<SavedPrompt[]>` sorted by `name` with `localeCompare(…, "de")`
-    - `add(input: SavedPromptInput): Promise<SavedPrompt>`
-    - `update(id: string, input: SavedPromptInput): Promise<SavedPrompt>` (throws if missing)
-    - `remove(id: string): Promise<void>`
-    - `addMany(inputs: readonly SavedPromptInput[]): Promise<number>`
-  - All methods reject with a `ZodError` on invalid input.
+    - `db: Dexie & { savedPrompts: EntityTable<SavedPrompt, "id"> }` from `~/assets/services/db`
+    - `class SavedPromptQuery implements ISavedPromptQuery` with `static $injectKey = "savedPromptQuery"`, `static $inject = []` and:
+        - `getAll(): Promise<SavedPrompt[]>` sorted by `name` with `localeCompare(…, "de")`
+        - `add(input: SavedPromptInput): Promise<SavedPrompt>`
+        - `update(id: string, input: SavedPromptInput): Promise<SavedPrompt>` (throws if missing)
+        - `remove(id: string): Promise<void>`
+        - `addMany(inputs: readonly SavedPromptInput[]): Promise<number>`
+    - All methods reject with a `ZodError` on invalid input.
 
 - [ ] **Step 1: Add the dependencies**
 
@@ -780,14 +780,14 @@ git commit -m "feat(saved-prompts): add Dexie database and SavedPromptQuery"
 
 - Consumes: `SavedPromptQuery` (Task 3), `buildExport`, `parseImport`, `findNewPrompts`, `MAX_IMPORT_BYTES`, `EXPORT_FILE_NAME` (Task 2). Nuxt auto-imports `useI18n`, `useToast`, `useLogger`, `useService`, `ref`, `readonly`.
 - Produces: `useSavedPrompts()` returning
-  - `prompts: Readonly<Ref<readonly SavedPrompt[]>>` (module-level singleton)
-  - `load(): Promise<void>` (idempotent; call it from `onMounted`)
-  - `save(input: SavedPromptInput): Promise<boolean>`
-  - `update(id: string, input: SavedPromptInput): Promise<boolean>`
-  - `remove(id: string): Promise<boolean>`
-  - `exportToJson(): void`
-  - `importFromFile(file: File): Promise<void>`
-  - i18n keys under `savedPrompts.*` (listed in Step 3) used by Tasks 5 and 6.
+    - `prompts: Readonly<Ref<readonly SavedPrompt[]>>` (module-level singleton)
+    - `load(): Promise<void>` (idempotent; call it from `onMounted`)
+    - `save(input: SavedPromptInput): Promise<boolean>`
+    - `update(id: string, input: SavedPromptInput): Promise<boolean>`
+    - `remove(id: string): Promise<boolean>`
+    - `exportToJson(): void`
+    - `importFromFile(file: File): Promise<void>`
+    - i18n keys under `savedPrompts.*` (listed in Step 3) used by Tasks 5 and 6.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -1286,11 +1286,11 @@ git commit -m "feat(saved-prompts): add useSavedPrompts composable"
 
 - Consumes: `useSavedPrompts()` (Task 4), `isValidSavedPromptInput`, `SAVED_PROMPT_NAME_MAX_LENGTH`, `SavedPrompt` (Task 2), i18n `savedPrompts.*`, `common.cancel|edit|delete`, `actions.apply`, `editor.userActions`.
 - Produces (auto-imported components, used by Task 6):
-  - `<SavedPromptSaveInline :prompt="string" />`
-  - `<SavedPromptManager :actions-are-available="boolean" @apply="(prompt: string) => void" />`
-  - `<SavedPromptForm v-model:name v-model:prompt :valid @submit @cancel />`
-  - `data-tour="user-actions"` on the "Meine Aktionen" button (Task 7 tour target)
-  - test ids: `savePromptToggle`, `savePromptName`, `savePromptSubmit`, `userActionsMenu`, `savedPromptManager`, `savedPromptNew`, `savedPromptExport`, `savedPromptImportInput`, `savedPromptRow`, `savedPromptApply`, `savedPromptEdit`, `savedPromptDelete`, `savedPromptConfirmDelete`, `savedPromptFormName`, `savedPromptFormPrompt`, `savedPromptFormSave`
+    - `<SavedPromptSaveInline :prompt="string" />`
+    - `<SavedPromptManager :actions-are-available="boolean" @apply="(prompt: string) => void" />`
+    - `<SavedPromptForm v-model:name v-model:prompt :valid @submit @cancel />`
+    - `data-tour="user-actions"` on the "Meine Aktionen" button (Task 7 tour target)
+    - test ids: `savePromptToggle`, `savePromptName`, `savePromptSubmit`, `userActionsMenu`, `savedPromptManager`, `savedPromptNew`, `savedPromptExport`, `savedPromptImportInput`, `savedPromptRow`, `savedPromptApply`, `savedPromptEdit`, `savedPromptDelete`, `savedPromptConfirmDelete`, `savedPromptFormName`, `savedPromptFormPrompt`, `savedPromptFormSave`
 
 - [ ] **Step 1: Write the failing e2e test**
 

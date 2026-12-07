@@ -42,17 +42,17 @@
 - **Use Composition API exclusively** with `<script setup lang="ts">`
 - **Function declarations only** (not arrow functions):
 
-  ```ts
-  function increment() { count.value++ }
-  ```
+    ```ts
+    function increment() { count.value++ }
+    ```
 - **Never use `any`** - use specific types, `unknown`, or `never`
 - **Use `unknown` with validation** when type is uncertain:
 
-  ```ts
-  catch (error: unknown) {
-    if (error instanceof Error) console.error(error.message);
-  }
-  ```
+    ```ts
+    catch (error: unknown) {
+      if (error instanceof Error) console.error(error.message);
+    }
+    ```
 - **Use `never`** for unreachable code paths
 - **Prefer narrow, precise types** over broad ones
 - **Define reusable types** in `/types` folder
