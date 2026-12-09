@@ -16,7 +16,7 @@ import EditorTextToolbar from "./TextToolbar.vue";
  * formats the backend converter (docling) can OCR.
  */
 const ACCEPTED_FILE_TYPES =
-    ".txt,.doc,.docx,.pdf,.md,.html,.rtf,.pptx,.png,.jpg,.jpeg,.webp,.gif,.bmp";
+    ".txt,.doc,.docx,.pdf,.md,.html,.rtf,.ppt,.pptx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.gif,.bmp";
 
 /** Key of the image-paste ProseMirror plugin. */
 const imagePastePluginKey = new PluginKey("textmateImagePaste");
