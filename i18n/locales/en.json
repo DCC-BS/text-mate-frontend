@@ -351,7 +351,7 @@
         "uploadFile": "Upload File",
         "capturePhoto": "Capture photo",
         "dropFileToConvert": "For upload, drop the file here",
-        "supportedFormats": "Supported formats: DOC, DOCX, HTML, MD, PDF, PNG, JPEG, PPTX, RTF, TXT, WEBP",
+        "supportedFormats": "Supported formats: CSV, DOC, DOCX, HTML, MD, PDF, PNG, JPEG, PPT, PPTX, RTF, TXT, WEBP, XLS, XLSX",
         "error": "Error",
         "errorDescription": "Error uploading file. Please try again or contact us.",
         "dismiss": "Dismiss",

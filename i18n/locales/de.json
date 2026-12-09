@@ -351,7 +351,7 @@
         "uploadFile": "Datei hochladen",
         "capturePhoto": "Foto aufnehmen",
         "dropFileToConvert": "Für Upload, die Datei hierher ziehen",
-        "supportedFormats": "Unterstützte Formate: DOC, DOCX, HTML, MD, PDF, PNG, JPEG, PPTX, RTF, TXT, WEBP",
+        "supportedFormats": "Unterstützte Formate: CSV, DOC, DOCX, HTML, MD, PDF, PNG, JPEG, PPT, PPTX, RTF, TXT, WEBP, XLS, XLSX",
         "error": "Fehler",
         "errorDescription": "Fehler beim Hochladen der Datei. Versuche es erneut oder melde dich bei uns.",
         "dismiss": "Schliessen",
