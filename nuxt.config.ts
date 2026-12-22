@@ -186,6 +186,17 @@ export default defineNuxtConfig({
     },
     runtimeConfig: {
         apiUrl: process.env.API_URL,
+        // MCP endpoint for AI assistants (docs/ai-assistant-integration.md). Off until
+        // NUXT_INTEGRATION_CLIENT_ID is set; the values are read at runtime, not build time.
+        integration: {
+            clientId: "",
+            clientSecret: "",
+            tenantId: "",
+            apiClientId: "",
+            apiScope: "user_impersonation",
+            authority: "https://login.microsoftonline.com",
+            appUrl: "",
+        },
         feedback: {
             githubToken: process.env.FEEDBACK_GITHUB_TOKEN,
             project: "text-mate",

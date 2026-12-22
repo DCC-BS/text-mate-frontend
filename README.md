@@ -29,6 +29,7 @@ This repository contains the frontend application; the backend is built with Pyt
 - **Text Statistics & Readability**: Real-time word and character counting (with Swiss apostrophe formatting, e.g. `100'000`), syllable counts, average sentence length, Flesch score, and CEFR language level visualization.
 - **User Dictionary & Custom Actions**: Personal dictionary for specialized vocabulary and custom prompt-driven actions.
 - **Document Import & Export**: File upload (.docx, .txt) and direct export to Microsoft Word (.docx).
+- **AI Assistant Integration**: An MCP endpoint lets an assistant such as Bebbi Bot edit texts as the signed-in user and show the result as a card with an open-in-TextMate link ([docs](docs/ai-assistant-integration.md)).
 - **Multilingual Support**: Full German (`de-CH`) and English interface, with multi-language detection.
 
 ### Quick Actions & Transformations
@@ -106,6 +107,8 @@ Environment variables are validated using Varlock schemas (`.env.schema`, `.env.
 | `NUXT_PUBLIC_COMMON_UI_DISABLE_ONBOARDING`     | Disable onboarding popup                                | `false`                          | boolean            |
 | `NUXT_PUBLIC_COMMON_UI_DISABLE_SYSTEM_STATUS`  | Disable backend health indicator                        | `false`                          | boolean            |
 | `NUXT_PUBLIC_APP_CONFIG_APP_LIST_URL_TEMPLATE` | App switcher template URL                               | `http://{APP_NAME}.localhost.ch` | string             |
+
+The MCP endpoint for AI assistants has its own optional `NUXT_INTEGRATION_*` variables (see [docs/ai-assistant-integration.md](docs/ai-assistant-integration.md)); it stays off while `NUXT_INTEGRATION_CLIENT_ID` is unset.
 
 #### Azure AD Configuration (When `AUTH_MODE=azure`)
 

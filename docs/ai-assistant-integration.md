@@ -1,0 +1,106 @@
+# AI assistant integration
+
+TextMate can be used from an AI assistant such as Bebbi Bot (Open WebUI): the assistant calls
+a tool, TextMate edits the text as the signed-in user, and the chat shows the result as a card
+with **Kopieren** and **In TextMate öffnen**. The interface is plain MCP (Model Context Protocol,
+Streamable HTTP) with MCP Apps for the card, so any host that speaks it works.
+
+## Contract
+
+|          |                                                                                                                            |
+| -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Endpoint | `POST /api/integration/mcp` (stateless; `GET` returns 405)                                                                 |
+| Auth     | `Authorization: Bearer <user's Entra access token for this app>`                                                           |
+| Off when | `NUXT_INTEGRATION_CLIENT_ID` is unset (404). In dummy mode (`DUMMY=true`) any bearer is accepted and no backend is called. |
+| Tool     | `rewrite_text(text, action, options?)`, `text` up to 20 000 characters                                                     |
+| Card     | `ui://textmate/text-card` (`text/html;profile=mcp-app`, no network access)                                                 |
+| Result   | `structuredContent`: `result`, `action`, `action_label`, `app_url`; the text block repeats it as JSON                      |
+
+`action` is `proofread`, `summarize` (`options`: `sentence`, `three_sentence`, `paragraph`, `page`,
+`management_summary`), `bullet_points`, `condense`, `formality` (`options`: `formal`, `informal`) or
+`custom` (`options` is the instruction). Wrong or missing options come back as a tool error that
+names the fix, so the model can retry.
+
+| Status | Meaning                                                                                                    |
+| ------ | ---------------------------------------------------------------------------------------------------------- |
+| 401    | No bearer token, or a token for another app, another tenant or an expired one (`WWW-Authenticate: Bearer`) |
+| 404    | Integration not configured                                                                                 |
+| 405    | Not `POST`                                                                                                 |
+
+Problems after the token passed (consent missing, backend down) are tool errors in German, not HTTP
+errors, so the assistant can tell the person.
+
+## How the user's identity reaches the backend
+
+```
+Open WebUI ──(user's token, audience: this app)──▶ POST /api/integration/mcp
+                                                    │ tools/call: on-behalf-of exchange with Entra
+                                                    ▼
+                                      token for the backend (scope user_impersonation)
+                                                    │
+                                                    ▼
+                                        backend POST /quick-action  (same user as in the browser)
+```
+
+The endpoint reads the token's claims (`aud`, `tid`, `exp`) only to fail fast with a clear 401;
+Entra validates it for real when the token is exchanged. The exchanged token is cached per user
+until a minute before it expires. Tokens are never logged.
+
+## Entra setup
+
+Three app registrations take part: the **backend** (`AZURE_CLIENT_ID`), this **frontend**
+(`NUXT_AZURE_AUTH_CLIENT_ID`) and the assistant's **login app** (Open WebUI's).
+
+1. **Frontend app, expose an API.** Application ID URI `api://<frontend-client-id>`, a delegated
+   scope `access_as_user`, and `accessTokenAcceptedVersion` = 2 in the manifest. Under
+   _Authorized client applications_ add the login app's client ID with that scope (no consent prompt).
+2. **Frontend app, backend permission.** It already holds `user_impersonation` of the backend app for
+   the browser login; the exchange needs the same permission with **admin consent for the tenant**.
+3. **Login app, permission.** Add the delegated `api://<frontend-client-id>/access_as_user`, grant admin consent.
+4. **Assistant, login scope and tool server.** The login must request that scope (for Open WebUI
+   `MICROSOFT_OAUTH_SCOPE="openid email profile api://<frontend-client-id>/access_as_user"`), and the
+   tool server uses `auth_type: system_oauth`, which sends the login's access token on every call.
+5. The backend needs no change.
+
+A token has one audience: with this scope the assistant's login token is for TextMate. Open WebUI
+reads only ID-token claims at login, so this works; with a second app behind the same login, use one
+shared API registration instead of one per app.
+
+## Settings
+
+| Variable                         | Meaning                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------- |
+| `NUXT_INTEGRATION_CLIENT_ID`     | This frontend's app registration. Setting it switches the endpoint on.              |
+| `NUXT_INTEGRATION_CLIENT_SECRET` | Its client secret (sensitive).                                                      |
+| `NUXT_INTEGRATION_TENANT_ID`     | Directory ID.                                                                       |
+| `NUXT_INTEGRATION_API_CLIENT_ID` | The backend's app registration (audience of the exchanged token).                   |
+| `NUXT_INTEGRATION_API_SCOPE`     | Optional, default `user_impersonation`.                                             |
+| `NUXT_INTEGRATION_APP_URL`       | Optional public URL for the open-in-TextMate link; default is the request's origin. |
+| `NUXT_INTEGRATION_AUTHORITY`     | Optional, tests only: replaces `https://login.microsoftonline.com`.                 |
+
+In deployment the first four normally equal the `NUXT_AZURE_AUTH_*` values the login already uses.
+
+## Open link
+
+The card opens `<app_url>/?text=<result>` (the result, so the person can go on editing it; omitted
+when it is too long for a URL, then TextMate opens empty). The page fills the editor and removes the
+query from the address bar. At most 10 000 characters are taken.
+
+## Adding a tool
+
+Register it in `server/utils/integration/server.ts` next to `rewrite_text`. The HTTP side, the
+token handling and the card shell stay as they are. To adopt the integration in another app, copy
+`server/api/integration/mcp.ts` and `server/utils/integration/` and replace the tool and the card.
+
+## Limits
+
+- Text only; no file sharing yet.
+- No streaming: the call returns when the backend has finished.
+- Not offered: the advisor, sentence rewrite, synonym and `simplify` features, which work on an open document.
+- The caller is trusted with the user's identity for as long as the exchange allows it; revoke access by removing the assistant's consent in Entra.
+
+## Tests
+
+`tests/integration/*.test.ts` (token checks, exchange, backend call, link) run with `bun run test`.
+`tests/e2e/integration.spec.ts` covers the endpoint and the link in dummy mode against a build.
+The exchange against a real tenant is checked by hand: see the assistant's repository.

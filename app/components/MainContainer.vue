@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { parseDeepLink } from "~/utils/deepLink";
+
 // refs
 const userText = ref("");
 
@@ -8,10 +10,20 @@ const router = useRouter();
 // check if the query param clipboard is true
 const clipboard = router.currentRoute.value.query.clipboard;
 
+// a link from another app (e.g. an AI assistant) can bring a text: ?text=…
+const deepLink = parseDeepLink(router.currentRoute.value.query);
+
 // life cycle
 onMounted(async () => {
     // Wait for next tick to ensure text editor is fully mounted
     await nextTick();
+
+    if (deepLink) {
+        userText.value = deepLink.text;
+        // The text is in the editor now; keep it out of the address bar and the history.
+        await router.replace({ query: {} });
+        return;
+    }
 
     if (clipboard && userText.value === "") {
         const text = await navigator.clipboard.readText();
