@@ -41,18 +41,16 @@ export type IntegrationContext = {
 };
 
 const REWRITE_DESCRIPTION = [
-    "Bearbeitet einen Text mit TextMate der Verwaltung Basel-Stadt (Datenschutz: die Texte bleiben in der kantonalen Infrastruktur).",
-    "Nutze das Werkzeug immer, wenn die Person einen Text korrigieren, zusammenfassen, kürzen, als Stichpunkte, in der Formalität oder für ein Medium anpassen lassen will, statt selbst zu schreiben.",
-    "Aktionen: proofread (Rechtschreibung, Grammatik, Zeichensetzung), summarize (options: sentence, three_sentence, paragraph, page, management_summary; ohne options eine knappe Zusammenfassung), bullet_points, condense (kürzen), formality (options: formal oder informal), medium (options: email, official_letter, presentation, report; schreibt den Text im Stil dieses Mediums, E-Mails und Briefe mit dem Namen der Person), social_mediafy (options: bluesky, instagram, linkedin), character_speech (options: direct_speech oder indirect_speech), custom (options enthält die Anweisung der Person).",
-    "Für «Einfache Sprache» gibt es simplify_text.",
-    "Das Ergebnis zeigt die App der Person als Karte mit Kopieren-Knopf an: Gib den Text danach nicht noch einmal vollständig aus, sondern bestätige kurz oder biete eine Anpassung an.",
-    "Übersetzen gehört nicht hierher: dafür gibt es den BS Übersetzer.",
+    "Bearbeitet einen Text mit TextMate der Verwaltung Basel-Stadt (die Texte bleiben in der kantonalen Infrastruktur). Nutze es immer, wenn die Person einen Text korrigieren, zusammenfassen, kürzen, als Stichpunkte, in der Formalität oder für ein Medium anpassen lassen will, statt selbst zu schreiben.",
+    "Aktionen: proofread (Rechtschreibung, Grammatik), summarize, bullet_points, condense, formality, medium, social_mediafy, character_speech, custom (options enthält die Anweisung). Welche options eine Aktion braucht, steht bei options.",
+    "Einfache Sprache: simplify_text. Übersetzen: BS Übersetzer.",
+    "Das Ergebnis zeigt die App als Karte an: Gib den Text danach nicht noch einmal aus, sondern bestätige kurz.",
 ].join(" ");
 
 const SIMPLIFY_DESCRIPTION = [
     "Schreibt einen Text mit TextMate in Einfache Sprache um (Verwaltung Basel-Stadt) und misst die Verständlichkeit vorher und nachher.",
-    "Nutze das Werkzeug, wenn die Person einen Text einfacher, leichter verständlich oder in Einfacher Sprache haben will. Es kann bei langen Texten mehrere Minuten dauern: Kündige das kurz an.",
-    "Das Ergebnis zeigt die App als Karte an: Gib den Text danach nicht noch einmal vollständig aus. Nenne dafür kurz die Verständlichkeit (score_before, score_after, cefr_after), und weise darauf hin, wenn converged false ist: Dann sind nicht alle Stellen einfach genug geworden.",
+    "Nutze es, wenn die Person einen Text einfacher oder in Einfacher Sprache haben will. Bei langen Texten dauert es Minuten: kündige das an.",
+    "Das Ergebnis zeigt die App als Karte an: Gib den Text nicht noch einmal aus. Nenne kurz die Verständlichkeit (score_before, score_after, cefr_after); ist converged false, sind nicht alle Stellen einfach genug geworden.",
 ].join(" ");
 
 const ANALYZE_DESCRIPTION =
@@ -140,7 +138,7 @@ export function createIntegrationServer(
                     .string()
                     .optional()
                     .describe(
-                        "Je nach Aktion: Länge (summarize), formal oder informal (formality), Medium (medium), Plattform (social_mediafy), Rede (character_speech), die Anweisung (custom).",
+                        "summarize: sentence, three_sentence, paragraph, page oder management_summary. formality: formal oder informal. medium: email, official_letter, presentation oder report. social_mediafy: bluesky, instagram oder linkedin. character_speech: direct_speech oder indirect_speech. custom: die Anweisung.",
                     ),
             },
             annotations: readOnly,
