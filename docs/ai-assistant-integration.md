@@ -42,9 +42,14 @@ Open WebUI ──(user's token, audience: this app)──▶ POST /api/integrati
                                         backend POST /quick-action  (same user as in the browser)
 ```
 
-The endpoint reads the token's claims (`aud`, `tid`, `exp`) only to fail fast with a clear 401;
-Entra validates it for real when the token is exchanged. The exchanged token is cached per user
-until a minute before it expires. Tokens are never logged.
+The endpoint accepts a token only if it names this app as audience, comes from the configured
+tenant, has not expired and carries Entra's signature (checked against the tenant's published keys),
+and answers 401 with a readable reason otherwise (503 if the keys cannot be fetched). Entra checks the
+token once more when it is exchanged. The exchanged token is cached per user until a minute before it
+expires. Tokens are never logged.
+
+The endpoint, the token checks, the exchange and the card shell come from the `app-integration` layer
+of DCC-BS/nuxt-layers; this app only holds the tool and its texts.
 
 ## Entra setup
 
@@ -89,8 +94,8 @@ query from the address bar. At most 10 000 characters are taken.
 ## Adding a tool
 
 Register it in `server/utils/integration/server.ts` next to `rewrite_text`. The HTTP side, the
-token handling and the card shell stay as they are. To adopt the integration in another app, copy
-`server/api/integration/mcp.ts` and `server/utils/integration/` and replace the tool and the card.
+token handling and the card shell stay as they are. To adopt the integration in another app, extend
+the `app-integration` layer and follow its README.
 
 ## Limits
 
@@ -101,6 +106,7 @@ token handling and the card shell stay as they are. To adopt the integration in 
 
 ## Tests
 
-`tests/integration/*.test.ts` (token checks, exchange, backend call, link) run with `bun run test`.
+`tests/integration/*.test.ts` (backend call, link) run with `bun run test`; the token checks and the
+exchange are tested in the layer.
 `tests/e2e/integration.spec.ts` covers the endpoint and the link in dummy mode against a build.
 The exchange against a real tenant is checked by hand: see the assistant's repository.

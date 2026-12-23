@@ -12,6 +12,7 @@ export default defineNuxtConfig({
         ["github:DCC-BS/nuxt-layers/logger"],
         ["github:DCC-BS/nuxt-layers/pino-logger"],
         ["github:DCC-BS/nuxt-layers/dcc-app-config"],
+        ["github:DCC-BS/nuxt-layers/app-integration", { install: true }],
         process.env.USE_FEEDBACK === "true"
             ? ["github:DCC-BS/nuxt-layers/feedback-control", { install: true }]
             : undefined,
@@ -186,17 +187,8 @@ export default defineNuxtConfig({
     },
     runtimeConfig: {
         apiUrl: process.env.API_URL,
-        // MCP endpoint for AI assistants (docs/ai-assistant-integration.md). Off until
-        // NUXT_INTEGRATION_CLIENT_ID is set; the values are read at runtime, not build time.
-        integration: {
-            clientId: "",
-            clientSecret: "",
-            tenantId: "",
-            apiClientId: "",
-            apiScope: "user_impersonation",
-            authority: "https://login.microsoftonline.com",
-            appUrl: "",
-        },
+        // The MCP endpoint for AI assistants reads NUXT_INTEGRATION_* (layer app-integration,
+        // docs/ai-assistant-integration.md).
         feedback: {
             githubToken: process.env.FEEDBACK_GITHUB_TOKEN,
             project: "text-mate",

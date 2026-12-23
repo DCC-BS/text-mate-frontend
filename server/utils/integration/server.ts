@@ -1,6 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { OboError } from "./obo";
 import {
     checkArguments,
     REWRITE_ACTION_NAMES,
@@ -8,7 +7,6 @@ import {
     type RewriteArguments,
     RewriteFailedError,
 } from "./rewrite";
-import { MCP_APP_MIME_TYPE, TEXT_CARD_HTML, TEXT_CARD_URI } from "./textCard";
 
 /** Longest text one call edits; longer documents belong in the app itself. */
 export const MAX_TEXT_LENGTH = 20_000;
@@ -49,26 +47,22 @@ export function createIntegrationServer(
         },
     );
 
-    server.registerResource(
-        "text-card",
-        TEXT_CARD_URI,
-        {
-            title: "Bearbeiteter Text",
-            description: "Karte mit dem bearbeiteten Text",
-            mimeType: MCP_APP_MIME_TYPE,
-        },
-        async (uri) => ({
-            contents: [
-                {
-                    uri: uri.href,
-                    mimeType: MCP_APP_MIME_TYPE,
-                    text: TEXT_CARD_HTML,
-                    // No network access at all: the card needs none.
-                    _meta: { ui: { csp: {}, prefersBorder: false } },
-                },
-            ],
-        }),
-    );
+    const resourceUri = registerResultCard(server, {
+        name: "text-card",
+        uri: "ui://textmate/text-card",
+        title: "Bearbeiteter Text",
+        description: "Karte mit dem bearbeiteten Text",
+        appName: "TextMate",
+        resultField: "result",
+        waiting: "Text wird bearbeitet …",
+        failed: "Die Bearbeitung ist fehlgeschlagen.",
+        cancelled: "Die Bearbeitung wurde abgebrochen.",
+        sourceLabel: "Originaltext",
+        openLabel: "In TextMate öffnen",
+        headlineScript:
+            'function headline(data) { return data.action_label || ""; }',
+        deepLink: { text: "result" },
+    });
 
     server.registerTool(
         "rewrite_text",
@@ -94,7 +88,7 @@ export function createIntegrationServer(
                     ),
             },
             annotations: { readOnlyHint: true, openWorldHint: false },
-            _meta: { ui: { resourceUri: TEXT_CARD_URI } },
+            _meta: { ui: { resourceUri } },
         },
         async (args, extra) => {
             const problem = checkArguments(args);
@@ -106,18 +100,12 @@ export function createIntegrationServer(
                     token: extra.authInfo?.token,
                     signal: extra.signal,
                 });
-                const payload = {
+                return toolResult({
                     result,
                     action: args.action,
                     action_label: REWRITE_ACTIONS[args.action].label,
                     app_url: context.appUrl,
-                };
-                // The text block repeats the structured content: Open WebUI then shows
-                // the model one copy instead of two.
-                return {
-                    content: [{ type: "text", text: JSON.stringify(payload) }],
-                    structuredContent: payload,
-                };
+                });
             } catch (error) {
                 if (
                     error instanceof RewriteFailedError ||
@@ -133,11 +121,4 @@ export function createIntegrationServer(
     );
 
     return server;
-}
-
-function toolError(message: string) {
-    return {
-        isError: true as const,
-        content: [{ type: "text" as const, text: message }],
-    };
 }
