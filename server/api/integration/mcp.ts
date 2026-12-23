@@ -37,20 +37,20 @@ export default defineMcpEndpoint({
         const dummy = Boolean(config.public.useDummyData);
         return createIntegrationServer({
             appUrl: appUrlOf(event),
-            async rewrite(args, extra) {
+            async backend(extra) {
                 if (dummy) {
-                    return dummyRewrite(args);
+                    return undefined;
                 }
-                const backendToken = await exchangeOnBehalfOf(
+                const token = await exchangeOnBehalfOf(
                     extra.token ?? "",
                     oboConfigOf(event, "TextMate"),
                     { signal: extra.signal },
                 );
-                return await rewriteText(args, {
+                return {
                     apiUrl: String(config.apiUrl),
-                    token: backendToken,
+                    token,
                     signal: extra.signal,
-                });
+                };
             },
         });
     },

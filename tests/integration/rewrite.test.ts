@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BackendError } from "../../server/utils/integration/backend";
 import {
     checkArguments,
-    RewriteFailedError,
     rewriteText,
 } from "../../server/utils/integration/rewrite";
 
@@ -19,10 +19,24 @@ describe("checkArguments", () => {
         ).toBeUndefined();
     });
 
+    it("knows the options of medium, social media and speech", () => {
+        for (const [action, options] of [
+            ["medium", "email"],
+            ["social_mediafy", "linkedin"],
+            ["character_speech", "direct_speech"],
+        ] as const) {
+            expect(checkArguments({ action, text: "x", options })).toBeUndefined();
+            expect(checkArguments({ action, text: "x" })).toMatch(/fehlt «options»/);
+            expect(checkArguments({ action, text: "x", options: "nope" })).toMatch(
+                /Mögliche Werte/,
+            );
+        }
+    });
+
     it("names what is missing or wrong", () => {
         expect(checkArguments({ action: "custom", text: "x" })).toMatch(/Anweisung/);
         expect(checkArguments({ action: "formality", text: "x" })).toMatch(
-            /formal oder informal/,
+            /formal, informal/,
         );
         expect(
             checkArguments({ action: "summarize", text: "x", options: "tiny" }),
@@ -72,7 +86,7 @@ describe("rewriteText", () => {
         fetchMock.mockResolvedValueOnce(new Response("", { status: 500 }));
         await expect(
             rewriteText({ action: "proofread", text: "x" }, context),
-        ).rejects.toBeInstanceOf(RewriteFailedError);
+        ).rejects.toBeInstanceOf(BackendError);
 
         fetchMock.mockResolvedValueOnce(new Response("  "));
         await expect(

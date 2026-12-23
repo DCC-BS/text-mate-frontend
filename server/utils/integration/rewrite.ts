@@ -1,4 +1,11 @@
-type ActionSpec = { label: string; options?: readonly string[] };
+import { type BackendContext, BackendError, callBackend } from "./backend";
+
+type ActionSpec = {
+    label: string;
+    options?: readonly string[];
+    /** True when the action cannot run without one of `options`. */
+    optionRequired?: boolean;
+};
 
 /** What the integration offers, with the label the card shows and what `options` may be. */
 export const REWRITE_ACTIONS = {
@@ -18,6 +25,22 @@ export const REWRITE_ACTIONS = {
     formality: {
         label: "Formalität angepasst",
         options: ["formal", "informal"],
+        optionRequired: true,
+    },
+    medium: {
+        label: "Als Medium aufbereitet",
+        options: ["email", "official_letter", "presentation", "report"],
+        optionRequired: true,
+    },
+    social_mediafy: {
+        label: "Als Social-Media-Beitrag",
+        options: ["bluesky", "instagram", "linkedin"],
+        optionRequired: true,
+    },
+    character_speech: {
+        label: "In Rede umgewandelt",
+        options: ["direct_speech", "indirect_speech"],
+        optionRequired: true,
     },
     custom: { label: "Nach Vorgabe überarbeitet" },
 } as const satisfies Record<string, ActionSpec>;
@@ -29,21 +52,10 @@ export const REWRITE_ACTION_NAMES = Object.keys(REWRITE_ACTIONS) as [
     ...RewriteAction[],
 ];
 
-/** Client id the backend logs usage under: the integration has no browser to take one from. */
-const INTEGRATION_CLIENT_ID = "mcp-integration";
-
-/** The backend refused or failed; `message` is German and meant for the person. */
-export class RewriteFailedError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = "RewriteFailedError";
-    }
-}
-
 export type RewriteArguments = {
     action: RewriteAction;
     text: string;
-    /** summarize: length; formality: formal | informal; custom: the instruction. */
+    /** summarize: length; formality, medium, social_mediafy, character_speech: a value of the list; custom: the instruction. */
     options?: string;
 };
 
@@ -63,8 +75,8 @@ export function checkArguments(args: RewriteArguments): string | undefined {
     ) {
         return `«${args.options}» passt nicht zu «${args.action}». Mögliche Werte: ${spec.options.join(", ")}.`;
     }
-    if (args.action === "formality" && !args.options) {
-        return "Für «formality» fehlt «options»: formal oder informal.";
+    if (spec.optionRequired && !args.options?.trim()) {
+        return `Für «${args.action}» fehlt «options». Mögliche Werte: ${spec.options?.join(", ")}.`;
     }
     return undefined;
 }
@@ -72,37 +84,20 @@ export function checkArguments(args: RewriteArguments): string | undefined {
 /** Runs one quick action on the backend with the user's token and returns the whole result. */
 export async function rewriteText(
     args: RewriteArguments,
-    context: { apiUrl: string; token: string; signal?: AbortSignal },
+    context: BackendContext,
 ): Promise<string> {
-    const response = await fetch(`${context.apiUrl}/quick-action`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${context.token}`,
-            "X-Client-Id": INTEGRATION_CLIENT_ID,
-        },
-        body: JSON.stringify({
+    const response = await callBackend(
+        "/quick-action",
+        {
             action: args.action,
             text: args.text,
             options: args.options?.trim() ?? "",
-        }),
-        signal: context.signal,
-    });
-
-    if (response.status === 401 || response.status === 403) {
-        throw new RewriteFailedError(
-            "TextMate hat den Zugriff abgelehnt. Bitte neu anmelden.",
-        );
-    }
-    if (!response.ok) {
-        throw new RewriteFailedError(
-            "TextMate konnte den Text nicht bearbeiten. Bitte später erneut versuchen.",
-        );
-    }
-
+        },
+        context,
+    );
     const result = (await response.text()).trim();
     if (!result) {
-        throw new RewriteFailedError(
+        throw new BackendError(
             "TextMate hat kein Ergebnis geliefert. Bitte später erneut versuchen.",
         );
     }

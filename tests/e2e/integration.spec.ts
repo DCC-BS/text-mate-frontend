@@ -33,7 +33,9 @@ test.describe("MCP endpoint for AI assistants", () => {
         expect(response.status()).toBe(405);
     });
 
-    test("lists rewrite_text with the result card", async ({ request }) => {
+    test("lists the tools, the text tools with the result card", async ({
+        request,
+    }) => {
         const response = await request.post(MCP_PATH, {
             headers,
             data: rpc("tools/list"),
@@ -41,13 +43,78 @@ test.describe("MCP endpoint for AI assistants", () => {
         expect(response.status()).toBe(200);
         const { result } = await response.json();
 
-        expect(result.tools).toHaveLength(1);
-        const [tool] = result.tools;
-        expect(tool.name).toBe("rewrite_text");
+        const names = result.tools.map((t: { name: string }) => t.name);
+        expect(names).toEqual([
+            "rewrite_text",
+            "simplify_text",
+            "analyze_text",
+            "find_synonyms",
+            "rewrite_sentence",
+            "list_rule_documents",
+            "check_text_rules",
+        ]);
+        const tool = result.tools[0];
         expect(tool.inputSchema.required).toEqual(["text", "action"]);
-        expect(tool.inputSchema.properties.action.enum).toContain("proofread");
-        // The host finds the card through this key (MCP Apps).
-        expect(tool._meta.ui.resourceUri).toBe(CARD_URI);
+        expect(tool.inputSchema.properties.action.enum).toEqual(
+            expect.arrayContaining(["proofread", "medium", "social_mediafy"]),
+        );
+        // The host finds the card through this key (MCP Apps); only tools with a text result have one.
+        const cards = Object.fromEntries(
+            result.tools.map(
+                (t: { name: string; _meta?: { ui: { resourceUri: string } } }) => [
+                    t.name,
+                    t._meta?.ui.resourceUri,
+                ],
+            ),
+        );
+        expect(cards).toMatchObject({
+            rewrite_text: CARD_URI,
+            simplify_text: CARD_URI,
+            analyze_text: undefined,
+            check_text_rules: undefined,
+        });
+    });
+
+    test("answers every tool in dummy mode", async ({ request }) => {
+        const calls: [string, object][] = [
+            ["simplify_text", { text: "Ein komplizierter Satz." }],
+            ["analyze_text", { text: "Ein Satz." }],
+            ["find_synonyms", { word: "Bau", sentence: "Der Bau steht." }],
+            ["rewrite_sentence", { sentence: "Ein Satz." }],
+            ["list_rule_documents", {}],
+            ["check_text_rules", { text: "Ein Satz." }],
+            ["rewrite_text", { text: "Hallo", action: "medium", options: "email" }],
+        ];
+        for (const [name, args] of calls) {
+            const response = await request.post(MCP_PATH, {
+                headers,
+                data: rpc("tools/call", { name, arguments: args }),
+            });
+            const { result } = await response.json();
+            expect(result.isError, name).toBeFalsy();
+            expect(JSON.parse(result.content[0].text), name).toEqual(
+                result.structuredContent,
+            );
+        }
+    });
+
+    test("simplify returns the text with the measured readability", async ({
+        request,
+    }) => {
+        const response = await request.post(MCP_PATH, {
+            headers,
+            data: rpc("tools/call", {
+                name: "simplify_text",
+                arguments: { text: "Ein komplizierter Satz." },
+            }),
+        });
+        const { result } = await response.json();
+        expect(result.structuredContent).toMatchObject({
+            result: "[Dummy] simplify: Ein komplizierter Satz.",
+            action_label: "In Einfache Sprache",
+            converged: true,
+            cefr_after: "A2",
+        });
     });
 
     test("returns one structured result that the text block repeats", async ({
@@ -79,7 +146,8 @@ test.describe("MCP endpoint for AI assistants", () => {
     }) => {
         for (const [action, hint] of [
             ["custom", /Anweisung/],
-            ["formality", /formal oder informal/],
+            ["formality", /formal, informal/],
+            ["medium", /email, official_letter/],
         ] as const) {
             const response = await request.post(MCP_PATH, {
                 headers,

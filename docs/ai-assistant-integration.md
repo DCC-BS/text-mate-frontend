@@ -7,18 +7,38 @@ Streamable HTTP) with MCP Apps for the card, so any host that speaks it works.
 
 ## Contract
 
-|          |                                                                                                                            |
-| -------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Endpoint | `POST /api/integration/mcp` (stateless; `GET` returns 405)                                                                 |
-| Auth     | `Authorization: Bearer <user's Entra access token for this app>`                                                           |
-| Off when | `NUXT_INTEGRATION_CLIENT_ID` is unset (404). In dummy mode (`DUMMY=true`) any bearer is accepted and no backend is called. |
-| Tool     | `rewrite_text(text, action, options?)`, `text` up to 20 000 characters                                                     |
-| Card     | `ui://textmate/text-card` (`text/html;profile=mcp-app`, no network access)                                                 |
-| Result   | `structuredContent`: `result`, `action`, `action_label`, `app_url`; the text block repeats it as JSON                      |
+|          |                                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoint | `POST /api/integration/mcp` (stateless; `GET` returns 405)                                                                                  |
+| Auth     | `Authorization: Bearer <user's Entra access token for this app>`                                                                            |
+| Off when | `NUXT_INTEGRATION_CLIENT_ID` is unset (404). In dummy mode (`DUMMY=true`) any bearer is accepted and no backend is called.                  |
+| Tools    | `rewrite_text`, `simplify_text`, `analyze_text`, `find_synonyms`, `rewrite_sentence`, `list_rule_documents`, `check_text_rules` (see below) |
+| Card     | `ui://textmate/text-card` (`text/html;profile=mcp-app`, no network access)                                                                  |
+| Result   | `structuredContent`: `result`, `action`, `action_label`, `app_url`; the text block repeats it as JSON                                       |
+
+## Tools
+
+| Tool                                            | What it does                                                                                                                                                                           | Backend route                                                               | Card      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------- |
+| `rewrite_text(text, action, options?)`          | Edits a text, see the actions below                                                                                                                                                    | `POST /quick-action`                                                        | text card |
+| `simplify_text(text)`                           | Rewrites into Einfache Sprache and measures the readability before and after (`converged` is false when not every part reached the target). Can take minutes                           | `POST /simplify` (JSON Lines, only the closing event is used)               | text card |
+| `analyze_text(text)`                            | Readability: score and label (ZIX for German), band `easy`/`ok`/`hard`, CEFR level, language                                                                                           | `POST /text-analysis`                                                       | none      |
+| `find_synonyms(word, sentence)`                 | Synonyms of a word in its sentence                                                                                                                                                     | `POST /word-synonym`                                                        | none      |
+| `rewrite_sentence(sentence, surrounding_text?)` | Variants of one sentence                                                                                                                                                               | `POST /sentence-rewrite`                                                    | none      |
+| `list_rule_documents()`                         | The rule documents (style guides) the user may check against                                                                                                                           | `GET /advisor/docs`                                                         | none      |
+| `check_text_rules(text, documents?)`            | Violations of those rules with quote, rule, reason, proposal, document and page; up to 30. Without `documents` the first five allowed ones are used. Often takes half a minute or more | `POST /advisor/validate` (JSON Lines, batches are merged and de-duplicated) | none      |
+
+Tools without a card return their data as structured content; the model words the answer. Every call goes to the
+backend with the user's exchanged token, so rule documents and usage tracking see the same person as in the browser.
+Text tools take up to 20 000 characters.
+
+### Actions of `rewrite_text`
 
 `action` is `proofread`, `summarize` (`options`: `sentence`, `three_sentence`, `paragraph`, `page`,
-`management_summary`), `bullet_points`, `condense`, `formality` (`options`: `formal`, `informal`) or
-`custom` (`options` is the instruction). Wrong or missing options come back as a tool error that
+`management_summary`), `bullet_points`, `condense`, `formality` (`options`: `formal`, `informal`), `medium`
+(`options`: `email`, `official_letter`, `presentation`, `report`; e-mails and letters are signed with the user's name),
+`social_mediafy` (`options`: `bluesky`, `instagram`, `linkedin`), `character_speech` (`options`: `direct_speech`,
+`indirect_speech`) or `custom` (`options` is the instruction). Wrong or missing options come back as a tool error that
 names the fix, so the model can retry.
 
 | Status | Meaning                                                                                                    |
@@ -101,12 +121,15 @@ the `app-integration` layer and follow its README.
 
 - Text only; no file sharing yet.
 - No streaming: the call returns when the backend has finished.
-- Not offered: the advisor, sentence rewrite, synonym and `simplify` features, which work on an open document.
+- Not offered: the fix step of the advisor (it edits an open document), and the file features (document conversion,
+  audio transcription, photos), which need file sharing between the assistant and the app.
+- Each tool adds its description to every chat message of a model that has the server switched on (roughly 200 to 400
+  tokens per tool). Switch the server on per model, not for everyone, if that matters.
 - The caller is trusted with the user's identity for as long as the exchange allows it; revoke access by removing the assistant's consent in Entra.
 
 ## Tests
 
-`tests/integration/*.test.ts` (backend call, link) run with `bun run test`; the token checks and the
+`tests/integration/*.test.ts` (backend calls, JSON Lines, link) run with `bun run test`; the token checks and the
 exchange are tested in the layer.
 `tests/e2e/integration.spec.ts` covers the endpoint and the link in dummy mode against a build.
 The exchange against a real tenant is checked by hand: see the assistant's repository.
