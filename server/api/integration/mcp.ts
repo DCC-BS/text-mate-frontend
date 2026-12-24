@@ -1,3 +1,4 @@
+import { identityOf } from "../../utils/integration/identity";
 import { createIntegrationServer } from "../../utils/integration/server";
 
 /**
@@ -6,15 +7,17 @@ import { createIntegrationServer } from "../../utils/integration/server";
  * (audience: this app's registration); a tool call exchanges it for one the backend accepts
  * (OBO), so the backend sees the same user as in the browser.
  *
- * Off (404) until `NUXT_INTEGRATION_CLIENT_ID` is set, or in dummy mode, where any bearer
- * is accepted and no backend is called.
+ * Off (404) until `NUXT_INTEGRATION_ENABLED=true`, or in dummy mode, where any bearer is
+ * accepted and no backend is called. The app registration is the one of the sign-in
+ * (`NUXT_AZURE_AUTH_*`) unless `NUXT_INTEGRATION_*` names another.
  */
 export default defineMcpEndpoint({
     enabled: (event) =>
         Boolean(useRuntimeConfig(event).public.useDummyData) ||
-        Boolean(integrationSettings(event).clientId),
+        Boolean(integrationSettings(event).enabled),
     async authenticate(event) {
         const settings = integrationSettings(event);
+        const identity = identityOf(event);
         if (useRuntimeConfig(event).public.useDummyData) {
             const token = bearerOf(getHeader(event, "authorization"));
             if (!token) {
@@ -27,8 +30,8 @@ export default defineMcpEndpoint({
             return { token, clientId: "dummy", scopes: [] };
         }
         return await requireEntraToken(event, {
-            clientId: settings.clientId,
-            tenantId: settings.tenantId,
+            clientId: identity.clientId,
+            tenantId: identity.tenantId,
             authority: settings.authority,
         });
     },
@@ -43,7 +46,7 @@ export default defineMcpEndpoint({
                 }
                 const token = await exchangeOnBehalfOf(
                     extra.token ?? "",
-                    oboConfigOf(event, "TextMate"),
+                    { ...oboConfigOf(event, "TextMate"), ...identityOf(event) },
                     { signal: extra.signal },
                 );
                 return {

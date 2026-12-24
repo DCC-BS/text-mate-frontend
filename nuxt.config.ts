@@ -188,7 +188,8 @@ export default defineNuxtConfig({
     runtimeConfig: {
         apiUrl: process.env.API_URL,
         // The MCP endpoint for AI assistants reads NUXT_INTEGRATION_* (layer app-integration,
-        // docs/ai-assistant-integration.md).
+        // docs/ai-assistant-integration.md). Off unless NUXT_INTEGRATION_ENABLED=true.
+        integration: { enabled: false },
         feedback: {
             githubToken: process.env.FEEDBACK_GITHUB_TOKEN,
             project: "text-mate",

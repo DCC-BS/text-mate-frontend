@@ -11,7 +11,7 @@ Streamable HTTP) with MCP Apps for the card, so any host that speaks it works.
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Endpoint | `POST /api/integration/mcp` (stateless; `GET` returns 405)                                                                                  |
 | Auth     | `Authorization: Bearer <user's Entra access token for this app>`                                                                            |
-| Off when | `NUXT_INTEGRATION_CLIENT_ID` is unset (404). In dummy mode (`DUMMY=true`) any bearer is accepted and no backend is called.                  |
+| Off when | `NUXT_INTEGRATION_ENABLED` is not `true` (404). In dummy mode (`DUMMY=true`) any bearer is accepted and no backend is called.               |
 | Tools    | `rewrite_text`, `simplify_text`, `analyze_text`, `find_synonyms`, `rewrite_sentence`, `list_rule_documents`, `check_text_rules` (see below) |
 | Card     | `ui://textmate/text-card` (`text/html;profile=mcp-app`, no network access)                                                                  |
 | Result   | `structuredContent`: `result`, `action`, `action_label`, `app_url`; the text block repeats it as JSON                                       |
@@ -93,17 +93,20 @@ shared API registration instead of one per app.
 
 ## Settings
 
-| Variable                         | Meaning                                                                             |
-| -------------------------------- | ----------------------------------------------------------------------------------- |
-| `NUXT_INTEGRATION_CLIENT_ID`     | This frontend's app registration. Setting it switches the endpoint on.              |
-| `NUXT_INTEGRATION_CLIENT_SECRET` | Its client secret (sensitive).                                                      |
-| `NUXT_INTEGRATION_TENANT_ID`     | Directory ID.                                                                       |
-| `NUXT_INTEGRATION_API_CLIENT_ID` | The backend's app registration (audience of the exchanged token).                   |
-| `NUXT_INTEGRATION_API_SCOPE`     | Optional, default `user_impersonation`.                                             |
-| `NUXT_INTEGRATION_APP_URL`       | Optional public URL for the open-in-TextMate link; default is the request's origin. |
-| `NUXT_INTEGRATION_AUTHORITY`     | Optional, tests only: replaces `https://login.microsoftonline.com`.                 |
+| Variable                         | Meaning                                                                                                               |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `NUXT_INTEGRATION_ENABLED`       | `true` switches the endpoint on. The only variable a deployment with the sign-in set up needs.                        |
+| `NUXT_INTEGRATION_CLIENT_ID`     | Optional: this frontend's app registration. Default: `NUXT_AZURE_AUTH_CLIENT_ID`.                                     |
+| `NUXT_INTEGRATION_CLIENT_SECRET` | Optional: its client secret (sensitive). Default: `NUXT_AZURE_AUTH_CLIENT_SECRET`.                                    |
+| `NUXT_INTEGRATION_TENANT_ID`     | Optional: directory ID. Default: `NUXT_AZURE_AUTH_TENANT_ID`.                                                         |
+| `NUXT_INTEGRATION_API_CLIENT_ID` | Optional: the backend's app registration (audience of the exchanged token). Default: `NUXT_AZURE_AUTH_API_CLIENT_ID`. |
+| `NUXT_INTEGRATION_API_SCOPE`     | Optional, default `user_impersonation`.                                                                               |
+| `NUXT_INTEGRATION_APP_URL`       | Optional public URL for the open-in-TextMate link; default is the request's origin.                                   |
+| `NUXT_INTEGRATION_AUTHORITY`     | Optional, tests only: replaces `https://login.microsoftonline.com`.                                                   |
 
-In deployment the first four normally equal the `NUXT_AZURE_AUTH_*` values the login already uses.
+The identity falls back to the `NUXT_AZURE_AUTH_*` values the login already uses, because the exchange runs as the same
+app registration. Note that `NUXT_AZURE_AUTH_SECRET` is _not_ the client secret: it signs the session cookie, and the
+client secret is `NUXT_AZURE_AUTH_CLIENT_SECRET`.
 
 ## Open link
 
