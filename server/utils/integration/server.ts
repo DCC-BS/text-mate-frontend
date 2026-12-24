@@ -50,7 +50,7 @@ const REWRITE_DESCRIPTION = [
 const SIMPLIFY_DESCRIPTION = [
     "Schreibt einen Text mit TextMate in Einfache Sprache um (Verwaltung Basel-Stadt) und misst die Verständlichkeit vorher und nachher.",
     "Nutze es, wenn die Person einen Text einfacher oder in Einfacher Sprache haben will. Bei langen Texten dauert es Minuten: kündige das an.",
-    "Das Ergebnis zeigt die App als Karte an: Gib den Text nicht noch einmal aus. Nenne kurz die Verständlichkeit (score_before, score_after, cefr_after); ist converged false, sind nicht alle Stellen einfach genug geworden.",
+    "Das Ergebnis zeigt die App als Karte an: Gib den Text nicht noch einmal aus. Nenne kurz die Verständlichkeit (score_before, score_after, cefr_after); ist converged false oder steht warning im Ergebnis, sind nicht alle Stellen einfach genug geworden: sag das.",
 ].join(" ");
 
 const ANALYZE_DESCRIPTION =
@@ -192,10 +192,15 @@ export function createIntegrationServer(
                 return toolResult({
                     result: simplified.text,
                     action: "simplify",
-                    action_label: simplified.converged
-                        ? "In Einfache Sprache"
-                        : "In Einfache Sprache (nicht überall erreicht)",
+                    action_label:
+                        simplified.converged && !simplified.rewriteFailures
+                            ? "In Einfache Sprache"
+                            : "In Einfache Sprache (nicht überall erreicht)",
                     converged: simplified.converged,
+                    rewrite_failures: simplified.rewriteFailures,
+                    ...(simplified.rewriteFailures > 0 && {
+                        warning: `Bei ${simplified.rewriteFailures} Stellen ist das Umschreiben fehlgeschlagen: Der Text ist nur teilweise vereinfacht.`,
+                    }),
                     language: simplified.language,
                     score_label: simplified.scoreLabel,
                     score_before: simplified.scoreBefore,

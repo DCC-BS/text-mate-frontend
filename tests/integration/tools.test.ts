@@ -58,6 +58,7 @@ describe("simplifyText", () => {
             scoreBefore: 1,
             scoreAfter: 6.5,
             cefrAfter: "A2",
+            rewriteFailures: 0,
         });
         const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
         expect(url).toBe("http://backend:8000/simplify");
@@ -81,6 +82,22 @@ describe("simplifyText", () => {
         await expect(simplifyText("Original", context)).rejects.toThrow(
             /nicht in Einfache Sprache/,
         );
+    });
+
+    it("keeps the count of parts that could not be rewritten when the text still changed", async () => {
+        fetchMock.mockResolvedValue(
+            lines({ event: "done", text: "Teils einfach.", rewrite_failures: 2 }),
+        );
+        const result = await simplifyText("Original", context);
+        expect(result.text).toBe("Teils einfach.");
+        expect(result.rewriteFailures).toBe(2);
+    });
+
+    it("fails on a cut-off answer instead of returning what came before it", async () => {
+        fetchMock.mockResolvedValue(
+            new Response('{"event":"progress"}\n{"event":"done","tex'),
+        );
+        await expect(simplifyText("x", context)).rejects.toThrow(/unvollständig/);
     });
 
     it("fails when the stream ends without a done event", async () => {
@@ -125,12 +142,13 @@ describe("small tools", () => {
 });
 
 describe("rule documents", () => {
-    const violation = (rule: string, source: string) => ({
+    const violation = (rule: string, source: string, file = "leitfaden.pdf") => ({
         rule_name: rule,
         source,
         reason: "weil",
-        proposal: "besser",
-        file_name: "leitfaden.pdf",
+        proposal: `besser (${file})`,
+        file_name: file,
+        collection: `sammlung-${file}`,
         page_number: 4,
     });
 
@@ -157,7 +175,7 @@ describe("rule documents", () => {
             rule: "R1",
             quote: "x",
             reason: "weil",
-            proposal: "besser",
+            proposal: "besser (leitfaden.pdf)",
             document: "leitfaden.pdf",
             page: 4,
         });
@@ -166,6 +184,21 @@ describe("rule documents", () => {
             text: "Text",
             docs: ["a"],
         });
+    });
+
+    it("keeps the same rule and quote from two documents", async () => {
+        fetchMock.mockResolvedValue(
+            lines({
+                violations: [
+                    violation("R1", "x", "a.pdf"),
+                    violation("R1", "x", "b.pdf"),
+                ],
+                checked: 2,
+                total: 2,
+            }),
+        );
+        const check = await checkTextRules("Text", ["a", "b"], context);
+        expect(check.violations.map((v) => v.document)).toEqual(["a.pdf", "b.pdf"]);
     });
 
     it("takes the first documents when none are named", async () => {

@@ -197,7 +197,8 @@ export default defineNuxtConfig({
         },
         public: {
             useFeedback: process.env.USE_FEEDBACK ?? false,
-            useDummyData: process.env.DUMMY,
+            // Only "true" switches dummy mode on: DUMMY=false must not turn the string "false" into a truthy flag.
+            useDummyData: process.env.DUMMY === "true",
             disableOnboarding: process.env.DISABLE_ONBOARDING,
             logger: {
                 // Override at runtime with NUXT_PUBLIC_LOGGER_LOGLEVEL. Production

@@ -20,6 +20,8 @@ export type SimplifyResult = {
     scoreBefore: number | null;
     scoreAfter: number | null;
     cefrAfter: string | null;
+    /** Parts the backend could not rewrite; the text is then only partly simplified. */
+    rewriteFailures: number;
 };
 
 const asNumber = (value: unknown): number | null =>
@@ -61,6 +63,7 @@ export async function simplifyText(
         scoreBefore: asNumber(done.score_before),
         scoreAfter: asNumber(done.score_after),
         cefrAfter: asString(done.cefr_after),
+        rewriteFailures: Number(done.rewrite_failures ?? 0) || 0,
     };
 }
 
@@ -73,6 +76,7 @@ export function dummySimplify(text: string): SimplifyResult {
         scoreBefore: 2,
         scoreAfter: 7,
         cefrAfter: "A2",
+        rewriteFailures: 0,
     };
 }
 
@@ -225,7 +229,10 @@ export async function checkTextRules(
         checked = Math.max(checked, Number(batch.checked ?? 0));
         total = Math.max(total, Number(batch.total ?? 0));
         for (const v of (batch.violations as Record<string, unknown>[]) ?? []) {
-            const key = `${v.rule_name}|${v.source}`;
+            // Two documents may name the same rule and quote with different proposals: keep both.
+            const key = [v.collection, v.file_name, v.rule_name, v.source].join(
+                "|",
+            );
             if (seen.has(key)) {
                 continue;
             }

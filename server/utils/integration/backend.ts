@@ -63,7 +63,7 @@ export async function backendJson<T>(
     }
 }
 
-/** The events of a JSON Lines answer (`application/x-ndjson`), in order; broken lines are skipped. */
+/** The events of a JSON Lines answer (`application/x-ndjson`), in order. A line that is not JSON is an error: the answer was cut off, and a partial result must not pass as a whole one. */
 export async function readJsonLines(
     response: Response,
 ): Promise<Record<string, unknown>[]> {
@@ -78,7 +78,9 @@ export async function readJsonLines(
                 events.push(event as Record<string, unknown>);
             }
         } catch {
-            // a cut-off last line is not worth failing the whole call
+            throw new BackendError(
+                "TextMate hat eine unvollständige Antwort geliefert. Bitte später erneut versuchen.",
+            );
         }
     }
     return events;
