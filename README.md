@@ -108,7 +108,7 @@ Environment variables are validated using Varlock schemas (`.env.schema`, `.env.
 | `NUXT_PUBLIC_COMMON_UI_DISABLE_SYSTEM_STATUS`  | Disable backend health indicator                        | `false`                          | boolean            |
 | `NUXT_PUBLIC_APP_CONFIG_APP_LIST_URL_TEMPLATE` | App switcher template URL                               | `http://{APP_NAME}.localhost.ch` | string             |
 
-The MCP endpoint for AI assistants has its own optional `NUXT_INTEGRATION_*` variables (see [docs/ai-assistant-integration.md](docs/ai-assistant-integration.md)); it stays off while `NUXT_INTEGRATION_CLIENT_ID` is unset.
+The MCP endpoint for AI assistants has its own optional `NUXT_INTEGRATION_*` variables (see [docs/ai-assistant-integration.md](docs/ai-assistant-integration.md)); it stays off until `NUXT_INTEGRATION_ENABLED=true` (the app registration comes from the `NUXT_AZURE_AUTH_*` values).
 
 #### Azure AD Configuration (When `AUTH_MODE=azure`)
 
