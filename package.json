@@ -1,7 +1,7 @@
 {
     "name": "nuxt-app",
     "private": true,
-    "version": "1.10.0",
+    "version": "1.11.0",
     "scripts": {
         "build": "nuxt build",
         "dev": "nuxt dev",
@@ -29,6 +29,7 @@
         "@iconify-json/flag": "^1.2.12",
         "@iconify-json/lucide": "^1.2.122",
         "@iconify-json/simple-icons": "^1.2.93",
+        "@modelcontextprotocol/sdk": "^1.32.2",
         "@mohtasham/md-to-docx": "git+https://github.com/DCC-BS/md-to-docx.js#v3.0.0",
         "@nuxt/ui": "4.13.1",
         "@nuxtjs/i18n": "^10.6.0",

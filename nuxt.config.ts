@@ -12,6 +12,7 @@ export default defineNuxtConfig({
         ["github:DCC-BS/nuxt-layers/logger"],
         ["github:DCC-BS/nuxt-layers/pino-logger"],
         ["github:DCC-BS/nuxt-layers/dcc-app-config"],
+        ["github:DCC-BS/nuxt-layers/app-integration", { install: true }],
         process.env.USE_FEEDBACK === "true"
             ? ["github:DCC-BS/nuxt-layers/feedback-control", { install: true }]
             : undefined,
@@ -186,6 +187,8 @@ export default defineNuxtConfig({
     },
     runtimeConfig: {
         apiUrl: process.env.API_URL,
+        // The MCP endpoint for AI assistants reads NUXT_INTEGRATION_* (layer app-integration,
+        // docs/ai-assistant-integration.md).
         feedback: {
             githubToken: process.env.FEEDBACK_GITHUB_TOKEN,
             project: "text-mate",
@@ -194,7 +197,8 @@ export default defineNuxtConfig({
         },
         public: {
             useFeedback: process.env.USE_FEEDBACK ?? false,
-            useDummyData: process.env.DUMMY,
+            // Only "true" switches dummy mode on: DUMMY=false must not turn the string "false" into a truthy flag.
+            useDummyData: process.env.DUMMY === "true",
             disableOnboarding: process.env.DISABLE_ONBOARDING,
             logger: {
                 // Override at runtime with NUXT_PUBLIC_LOGGER_LOGLEVEL. Production
