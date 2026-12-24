@@ -198,7 +198,22 @@ describe("rule documents", () => {
             }),
         );
         const check = await checkTextRules("Text", ["a", "b"], context);
-        expect(check.violations.map((v) => v.document)).toEqual(["a.pdf", "b.pdf"]);
+        expect(check.violations.map((v) => [v.document, v.proposal])).toEqual([
+            ["a.pdf", "besser (a.pdf)"],
+            ["b.pdf", "besser (b.pdf)"],
+        ]);
+    });
+
+    it("does not merge violations whose fields only look alike once joined", async () => {
+        fetchMock.mockResolvedValue(
+            lines({
+                violations: [violation("R|x", "y"), violation("R", "x|y")],
+                checked: 1,
+                total: 1,
+            }),
+        );
+        const check = await checkTextRules("Text", ["a"], context);
+        expect(check.violations).toHaveLength(2);
     });
 
     it("takes the first documents when none are named", async () => {

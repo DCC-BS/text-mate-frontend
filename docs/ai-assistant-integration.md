@@ -127,7 +127,9 @@ the `app-integration` layer and follow its README.
   tokens per tool). Switch the server on per model, not for everyone, if that matters.
 - A link with a text (the card's «In TextMate öffnen») reaches a user who is not signed in only up to the sign-in: the
   azure-auth layer does not keep the query across it, so the editor stays empty afterwards and the link has to be opened
-  again. The fix belongs in that layer (keep `to.fullPath` as a validated `redirect`), not here.
+  again. The fix belongs in that layer, not here: its sign-in middleware and page must pass the requested path on as
+  `redirect` to `/api/auth/authorize`, and its callback must check that this target is a relative path before it redirects
+  there (today it redirects to any `state` value it receives).
 - The caller is trusted with the user's identity for as long as the exchange allows it; revoke access by removing the assistant's consent in Entra.
 
 ## Tests

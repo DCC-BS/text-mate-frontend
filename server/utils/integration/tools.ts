@@ -230,9 +230,13 @@ export async function checkTextRules(
         total = Math.max(total, Number(batch.total ?? 0));
         for (const v of (batch.violations as Record<string, unknown>[]) ?? []) {
             // Two documents may name the same rule and quote with different proposals: keep both.
-            const key = [v.collection, v.file_name, v.rule_name, v.source].join(
-                "|",
-            );
+            // Serialised, so a "|" inside a field cannot make two different violations look alike.
+            const key = JSON.stringify([
+                v.collection,
+                v.file_name,
+                v.rule_name,
+                v.source,
+            ]);
             if (seen.has(key)) {
                 continue;
             }
